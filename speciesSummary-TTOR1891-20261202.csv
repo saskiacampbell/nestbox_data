@@ -1,0 +1,20 @@
+Species,Total # nesting attempts,Earliest Egg Date,Earliest Hatch Date,Earliest Fledge Date,Total # eggs,Total # nestlings,Total # fledglings,Nest attempts with at least one fledgling,Nesting success rate,Mean clutch size,Mean nestlings,Mean fledglings
+# Species Summary
+# Please be aware that some sample sizes may be very small. This is typical of species that are less commonly reported, and particularly for open cup nesting birds. Any analyses conducted using sample sizes of less than 50 nest attempts for a single species during a single year should be interpreted very cautiously. Note: a nest attempt is any attempt where at least one egg or young were reported in the nest summary. Also note that these data are retrieved from nest summaries only and do not include any information from individual nest checks.
+# Nest Sites: All Sites
+American Kestrel,8,2019-05-19,2019-06-21,2019-07-21,8,7,7,3,37.5%,2.66667,1.75000,1.75000
+Eastern Phoebe,30,2017-05-03,2017-05-21,2017-06-10,83,64,59,19,63.3%,3.32000,2.46154,2.36000
+Black-capped Chickadee,104,2011-05-05,2011-05-19,2011-06-03,277,224,202,36,34.6%,5.54000,4.66667,4.39130
+Chestnut-backed Chickadee,1,,,,,,,0,0.0%,,,
+Tufted Titmouse,4,2011-05-15,2011-05-28,2011-06-11,25,13,13,2,50.0%,6.25000,6.50000,6.50000
+Tree Swallow,1234,2011-04-29,2011-05-04,2011-05-27,3799,3017,2607,615,49.8%,4.67857,4.02804,3.61080
+Barn Swallow,3,2015-05-24,2015-06-11,2015-07-02,14,9,9,2,66.7%,4.66667,3.00000,3.00000
+Barn Swallow (American),3,2016-05-31,2016-07-03,,7,5,0,0,0.0%,3.50000,1.66667,0.00000
+White-breasted Nuthatch,3,2014-04-15,2014-04-30,2014-05-28,6,6,6,1,33.3%,6.00000,6.00000,6.00000
+Northern House Wren,184,2011-05-12,2011-05-29,2011-06-15,524,378,352,71,38.6%,5.24000,4.02128,3.95506
+Northern House Wren (Northern),150,2019-05-22,2019-06-09,2019-06-23,534,364,285,51,34.0%,5.86813,4.85333,4.38462
+Carolina Wren,6,,,,10,5,5,1,16.7%,5.00000,2.50000,2.50000
+Eastern Bluebird,1054,2011-03-16,2011-05-03,2011-05-28,3336,2509,2231,571,54.2%,4.22814,3.37685,3.09431
+American Robin,8,2019-04-27,2019-05-10,2021-06-09,23,22,18,5,62.5%,3.28571,3.14286,2.57143
+House Sparrow,252,2011-05-07,2011-05-27,2011-06-10,429,99,52,15,6.0%,4.04717,1.13793,0.61176
+American Tree Sparrow,6,2021-05-27,2026-06-11,,14,0,0,0,0.0%,3.50000,0.00000,0.00000

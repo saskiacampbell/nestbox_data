@@ -1,0 +1,215 @@
+#This script is for visualizing data from nest watch to consolidate findings
+#and share with nest box monitor volunteers
+
+library(tidyverse)
+library(ggplot2)
+library(dplyr)
+library(ggplot2)
+library(forcats)
+
+species25<-read.csv("species2025.csv")
+species25 <- species25[-c(1, 2, 3, 4), ]
+#importing data
+all_species <- read.csv("speciesSummary-TTOR1891-20260212.csv")
+all_species <- all_species[-c(1, 2, 3), ]
+
+sites <- read.csv("siteDescriptions-TTOR1891-20260212.csv")
+sites<-sites[-c(1, 2, 3), ]
+
+breeding <- read.csv("breedingSummary-TTOR1891-20260212.csv")
+breeding<-breeding[-c(1, 2, 3), ]
+
+
+## read in files for appleton
+appleton_breeding <- read.csv("Appleton breeding (1).csv")
+appleton_site_summaries <- read.csv ("Appleton site summaries.csv")  
+
+#take out headers
+appleton_breeding <- appleton_breeding[-c(1, 2, 3, 4), ]
+appleton_site_summaries <- appleton_site_summaries[-c(1, 2, 3, 4), ]
+
+
+#Working first with appleton specific files, pivoting longer to 
+#look at life stages data
+
+#pivot longer
+
+appleton_long <- appleton_site_summaries |>
+  pivot_longer(
+    cols = c(`Total...eggs`, `Total...nestlings`, `Total...fledglings`),
+    names_to = "stage",
+    values_to = "count"
+  )
+
+#renaming to be concise 
+appleton_long <- appleton_long |>
+  mutate(
+    stage = recode(
+      stage,
+      `Total...eggs` = "Eggs",
+      `Total...nestlings` = "Nestlings",
+      `Total...fledglings` = "Fledglings"
+    )
+  )
+
+#reordering stages so they are chronological
+appleton_long <- appleton_long |>
+  mutate(
+    stage = factor(
+      stage,
+      levels = c("Eggs", "Nestlings", "Fledglings")
+    )
+  )
+
+#fixing weird naming
+appleton_long <- appleton_long |>
+  mutate(
+    Species = recode(
+      Species,
+      `Northern House Wren (Northern)` = "Northern House Wren"
+    )
+  )
+
+
+#plotting stages
+ggplot(
+  appleton_long,
+  aes(
+    x = Species,
+    y = count,
+    fill = stage
+  )
+) +
+  geom_col(position = "dodge") +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1, size = 8)
+  ) +
+  labs(
+    x = "Species",
+    y = "Total Count",
+    fill = "Life Stage",
+    title = "Nest Outcomes by Species – Appleton 2025"
+  )
+##############################################
+#now going to do the same thing, but with the same data from all properties
+
+#first fixing weird names
+species25 <- species25 %>%
+  mutate(
+    Species = case_when(
+      Species %in% c("Tree Swallow", "American Tree Swallow") ~ "American Tree Swallow",
+      Species %in% c("Northern House Wren (Northern)", "Northern House Wren") ~ "Northern House Wren",
+      TRUE ~ Species
+    )
+  )
+#forcing data type
+species25 <- species25 %>%
+  mutate(
+    Total...nesting.attempts = as.numeric(Total...nesting.attempts)
+  )
+
+
+#pivot longer
+species_long <- species25 |>
+  pivot_longer(
+    cols = c(`Total...eggs`, `Total...nestlings`, `Total...fledglings`),
+    names_to = "stage",
+    values_to = "count"
+  )
+
+#renaming to be concise
+species_long <- species_long |>
+  mutate(
+    stage = recode(
+      stage,
+      `Total...eggs` = "Eggs",
+      `Total...nestlings` = "Nestlings",
+      `Total...fledglings` = "Fledglings"
+    )
+  )
+
+#reordering stages so they are chronological
+species_long <- species_long |>
+  mutate(
+    stage = factor(
+      stage,
+      levels = c("Eggs", "Nestlings", "Fledglings")
+    )
+  )
+
+
+species_long %>%
+  filter(Species %in% c(
+    "Eastern Bluebird",
+    "Tree Swallow",
+    "Black-capped Chickadee",
+    "House Sparrow",
+    "Eastern Phoebe",
+    "Northern House Wren", 
+    "American Tree"
+  )) %>%
+  
+  # Reorder species by total count (least → greatest)
+  mutate(
+    Species = fct_reorder(Species, count, .fun = sum, .desc = FALSE)
+  ) %>%
+  
+  ggplot(
+    aes(
+      x = Species,
+      y = count,
+      fill = stage
+    )
+  ) +
+  geom_col(position = "dodge") +
+  theme(
+    axis.text.x = element_text(
+      angle = 45,
+      hjust = 1,
+      size = 8
+    )
+  ) +
+  labs(
+    x = "Species",
+    y = "Total Count",
+    fill = "Life Stage",
+    title = "Nest Outcomes by Species Across All Properties - 2025"
+  )
+
+#################################################################
+
+#looking at hatch rate
+unique(breeding$Species)
+
+#Fixing house wren
+breeding <- breeding %>%
+  mutate(
+    Species = case_when(
+      Species %in% c("Northern House Wren (Northern)", "Northern House Wren") ~ "Northern House Wren",
+      TRUE ~ Species
+    )
+  )
+
+#finding avg hatch rate
+breeding <- breeding %>%
+  mutate(
+    Hatch.Rate = as.numeric(gsub("%", "", Hatch.Rate))
+  )
+avg_hatch <- breeding %>%
+  group_by(Species) %>%
+  summarise(
+    avg_hatch_rate = mean(Hatch.Rate, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+#finding fledge rate
+breeding<-breeding%>%
+  mutate(
+    Fledge.Rate = as.numeric(gsub("%", "", Fledge.Rate))
+  )
+avg_fledge<-breeding%>%
+  group_by(Species)%>%
+  summarise(
+    avg_fledge_rate = mean(Fledge.Rate, na.rm = TRUE),
+    .groups = "drop")
+  )

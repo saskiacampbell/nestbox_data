@@ -1,0 +1,174 @@
+library(tidyverse)
+library(dplyr)
+breeding<-read.csv("breedingSummary-TTOR1891-20261202.csv")
+sites<-read.csv("siteDescriptions-TTOR1891-20261202.csv")
+species<-read.csv("speciesSummary-TTOR1891-20261202.csv")
+
+#filtering out years besides 2026
+breeding_2026<-breeding %>%
+  filter(substr(Date, 1, 4) == "2026")
+
+#species data from 2026
+species_2026<-read.csv("species26.csv")
+
+species_2026 <- species_2026[-(1:4), ]
+############################################################################
+###looking statewide, species by species, from breeding_2026
+#changing nesting attempts to numeric
+class(species_2026$Total...nesting.attempts)
+species_2026$Total...nesting.attempts <- as.numeric(species_2026$Total...nesting.attempts)
+species_2026<-species_2026%>%
+  rename(total_nest_atmp = "Total...nesting.attempts")
+species_2026<-species_2026%>%
+  rename(first_egg = "Earliest.Egg.Date",
+         first_hatch = "Earliest.Hatch.Date",
+         first_fledge = "Earliest.Fledge.Date",
+         total_eggs = "Total...eggs",
+         total_nestlings = "Total...nestlings",
+         total_fledglings = "Total...fledglings")
+
+#combining duplicate NHW rows
+
+species_2026 <- species_2026 %>%
+  mutate(Species = recode(Species,
+                          "Northern House Wren (Northern)" = "Northern House Wren")) %>%
+  group_by(Species) %>%
+  summarise(
+    across(where(is.numeric), ~ sum(.x, na.rm = TRUE)),
+    .groups = "drop"
+  )
+
+
+#graph
+
+
+species_2026_filtered <- species_2026 %>%
+  filter(total_nest_atmp >= 5)
+ggplot(species_2026_filtered, aes(
+  x = reorder(Species, -total_nest_atmp),
+  y = total_nest_atmp
+)) +
+  geom_col(fill = "darkseagreen4") +
+  geom_text(aes(label = total_nest_atmp),
+            vjust = -0.5, size = 3.5) +
+  labs(
+    title = "Nesting Attempts by Species (2026)",
+    x = "Species",
+    y = "Total Nesting Attempts"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1, size = 10),
+    plot.title = element_text(face = "bold")
+  )
+
+species_2026_filtered <- species_2026 %>%
+  filter(total_nest_atmp >= 5)
+
+ggplot(species_2026_filtered, aes(
+  x = reorder(Species, total_nest_atmp),
+  y = total_nest_atmp
+)) +
+  geom_col(fill = "darkseagreen4") +
+  geom_text(
+    aes(label = total_nest_atmp),
+    hjust = -0.3,
+    size = 3.5
+  ) +
+  coord_flip() +
+  labs(
+    title = "Nesting Attempts by Species (2026)",
+    x = "Species",
+    y = "Total Nesting Attempts"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold")
+  )
+
+#comparing life stage metrics
+#pivot longer
+species_long <- species_2026 |>
+  filter(Species %in% c(
+    "Eastern Bluebird",
+    "Tree Swallow",
+    "House Sparrow",
+    "Northern House Wren"
+  )) |>
+  pivot_longer(
+    cols = c(total_eggs, total_nestlings, total_fledglings),
+    names_to = "stage",
+    values_to = "count"
+  ) |>
+  select(Species, stage, count) |>
+  mutate(
+    stage = factor(stage, levels = c(
+      "total_eggs",
+      "total_nestlings",
+      "total_fledglings"
+    )),
+    Species = fct_reorder(Species, count, .fun = sum, .desc = TRUE)
+  )
+
+ggplot(species_long,
+       aes(x = Species, y = count, fill = stage)) +
+  geom_col(position = "dodge") +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(
+      angle = 45,
+      hjust = 1,
+      size = 8
+    ),
+    plot.title = element_text(face = "bold")
+  ) +
+  labs(
+    x = "Species",
+    y = "Total Count",
+    fill = "Life Stage",
+    title = "Nest Outcomes by Species Across All Properties - 2026"
+  )
+
+
+#################################################
+#calculating nest success rate by taking the # nest attempts with one fledgling 
+#and dividing by total number of nesting attempts
+
+species_2026<-species_2026%>%
+  mutate(nest_success_rate=(Nest.attempts.with.at.least.one.fledgling/total_nest_atmp)*100)
+
+
+#graph
+
+species_2026_filtered <- species_2026 %>%
+    filter(total_nest_atmp >= 5)
+  
+ggplot(species_2026_filtered, aes(
+    x = reorder(Species, nest_success_rate),
+    y = nest_success_rate
+  )) +
+    geom_col(fill = "darkseagreen4", width = 0.7) +
+    geom_text(
+      aes(label = paste0(round(nest_success_rate, 1))),
+      hjust = -0.2,
+      size = 3.5
+    ) +
+    coord_flip() +
+    labs(
+      title = "Nest Success Rate by Species (2026)",
+      x = "Species",
+      y = "Nest Success Rate (%)"
+    ) +
+    theme_minimal() +
+    theme(
+      plot.title = element_text(face = "bold")
+    ) +
+    scale_y_continuous(limits = c(0, 110))
+
+#########################################################################################################
+#now going to look at the breeding seasonality of each species
+ebb<-breeding_2026%>%
+  filter(Species == "Eastern Bluebird")
+
+ggplot(ebb, aes(x=Host.Eggs, y=Date))+
+  geom_smooth()

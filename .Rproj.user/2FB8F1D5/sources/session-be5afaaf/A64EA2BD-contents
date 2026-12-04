@@ -1,0 +1,85 @@
+---
+title: "nestwatch data"
+output: html_document
+date: "2026-12-02"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Nestwatch Plan
+
+total \# of sites = 464 total nest boxes
+
+number of properties = 34
+
+```{r cars}
+summary(cars)
+```
+
+## data for across all properties
+
+graph comparing total number of nesting attempts per species
+
+as well as...
+
+-   total eggs
+
+-   total nestlings
+
+-   total fledglings
+
+-   nesting success rate
+
+quick facts
+
+-   \# boxes
+
+-   \# properties
+
+-   #number of species recorded
+
+Timeline of each species...when were there the most nesting attempts etc throughout the season. Want to capture the seasonality of breeding activity per species
+
+## Data for each property
+
+(will be useful especially if I'm doing a story map)
+
+graph comparing total number of nesting attempts per species
+
+as well as...
+
+-   total eggs
+
+-   total nestlings
+
+-   total fledglings
+
+-   nesting success rate
+
+quick facts
+
+-   \# boxes
+
+-   \# properties
+
+-   #number of species recorded
+
+```{r pressure, echo=FALSE}
+plot(pressure)
+```
+
+# Data
+
+![](images/clipboard-3827753287.png)
+
+attempts x species
+
+![same four species but with eggs, nestlings, fledglings for each. house sparrow having no nestlings is a bit suspicious.](images/clipboard-112192460.png)
+
+![](images/clipboard-3088582815.png)
+
+same graph as above but flipped
+
+![nest success rate calculated by taking total number of nest attempts/number of nests with at least one successful fledgling](images/clipboard-2017387906.png)
