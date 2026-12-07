@@ -170,5 +170,137 @@ ggplot(species_2026_filtered, aes(
 ebb<-breeding_2026%>%
   filter(Species == "Eastern Bluebird")
 
-ggplot(ebb, aes(x=Host.Eggs, y=Date))+
-  geom_smooth()
+#changing date data to date and host.eggs
+class(ebb$Date)
+ebb$Date <- as.Date(substr(ebb$Date, 1, 10))
+
+class(ebb$Host.Eggs)
+ebb$Host.Eggs <- as.numeric(ebb$Host.Eggs)
+
+#grouping total eggs per day across all visits
+ebb_daily <- ebb %>%
+  group_by(Date) %>%
+  summarise(
+    total_eggs = sum(Host.Eggs, na.rm = TRUE)
+  )
+
+#graph
+ggplot(ebb_daily, aes(x = Date, y = total_eggs)) +
+  geom_line(color = "darkseagreen4", linewidth = 1) +
+  geom_point(color = "darkseagreen4", size = 2) +
+  labs(
+    title = "Total Eastern Bluebird Eggs Over the 2026 Breeding Season",
+    x = "Date",
+    y = "Total Eggs"
+  ) +
+  scale_x_date(
+    date_labels = "%b",
+    date_breaks = "1 month"
+  )+
+  theme_minimal()
+
+#Same thing for tree swallows###############################################
+ts<-breeding_2026%>%
+  filter(Species == "Tree Swallow")
+
+#changing date data to date and host.eggs
+class(ts$Date)
+ts$Date <- as.Date(substr(ts$Date, 1, 10))
+
+class(ts$Host.Eggs)
+ts$Host.Eggs <- as.numeric(ts$Host.Eggs)
+
+#grouping total eggs per day across all visits
+ts_daily <- ts %>%
+  group_by(Date) %>%
+  summarise(
+    total_eggs = sum(Host.Eggs, na.rm = TRUE)
+  )
+
+#graph
+ggplot(ts_daily, aes(x = Date, y = total_eggs)) +
+  geom_line(color = "darkseagreen4", linewidth = 1) +
+  geom_point(color = "darkseagreen4", size = 2) +
+  labs(
+    title = "Total Tree Swallow Eggs Over the 2026 Breeding Season",
+    x = "Date",
+    y = "Total Eggs"
+  ) +
+  scale_x_date(
+    date_labels = "%b",
+    date_breaks = "1 month"
+  )+
+  theme_minimal()
+
+#Same thing for house wren###############################################
+breeding_2026 <- breeding_2026%>%
+  mutate(
+    Species = recode(Species,
+                     "Northern House Wren (Northern)" = "Northern House Wren"
+    )
+  )
+nhw<-breeding_2026%>%
+  filter(Species == "Northern House Wren")
+
+#changing date data to date and host.eggs
+class(nhw$Date)
+nhw$Date <- as.Date(substr(nhw$Date, 1, 10))
+
+class(nhw$Host.Eggs)
+nhw$Host.Eggs <- as.numeric(nhw$Host.Eggs)
+
+#grouping total eggs per day across all visits
+nhw_daily <- nhw %>%
+  group_by(Date) %>%
+  summarise(
+    total_eggs = sum(Host.Eggs, na.rm = TRUE)
+  )
+
+#graph
+ggplot(nhw_daily, aes(x = Date, y = total_eggs)) +
+  geom_line(color = "darkseagreen4", linewidth = 1) +
+  geom_point(color = "darkseagreen4", size = 2) +
+  labs(
+    title = "Total Northern House Wren Eggs Over the 2026 Breeding Season",
+    x = "Date",
+    y = "Total Eggs"
+  ) +
+  scale_x_date(
+    date_labels = "%b",
+    date_breaks = "1 month"
+  )+
+  theme_minimal()
+
+####now for house sparrows######################################
+hs<-breeding_2026%>%
+  filter(Species == "House Sparrow")
+
+#changing date data to date and host.eggs
+class(hs$Date)
+hs$Date <- as.Date(substr(hs$Date, 1, 10))
+
+class(hs$Host.Eggs)
+hs$Host.Eggs <- as.numeric(hs$Host.Eggs)
+
+#grouping total eggs per day across all visits
+hs_daily <- hs %>%
+  group_by(Date) %>%
+  summarise(
+    total_eggs = sum(Host.Eggs, na.rm = TRUE)
+  )
+
+#graph
+ggplot(hs_daily, aes(x = Date, y = total_eggs)) +
+  geom_line(color = "darkseagreen4", linewidth = 1) +
+  geom_point(color = "darkseagreen4", size = 2) +
+  labs(
+    title = "Total House Sparrow Over the 2026 Breeding Season",
+    x = "Date",
+    y = "Total Eggs"
+  ) +
+  scale_x_date(
+    date_labels = "%b",
+    date_breaks = "1 month"
+  )+
+  theme_minimal()
+
